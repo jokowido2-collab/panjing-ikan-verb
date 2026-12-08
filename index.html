@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fishing Quest Edu - Kuis English Verbs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-body);
+      touch-action: manipulation;
+      background: #0284c7;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Animasi Awan & Perahu */
+    @keyframes floatCloud {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(calc(100vw + 140px)); }
+    }
+
+    @keyframes boatBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(1.8deg); }
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85) translateY(15px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes floatScore {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.2); opacity: 0; }
+    }
+
+    .cloud-anim-1 { animation: floatCloud 42s linear infinite; }
+    .cloud-anim-2 { animation: floatCloud 58s linear infinite -18s; }
+    .cloud-anim-3 { animation: floatCloud 35s linear infinite -8s; }
+
+    .boat-bob {
+      animation: boatBob 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .wave-strip {
+      animation: waveMove 7s linear infinite;
+    }
+
+    .modal-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-score {
+      animation: floatScore 1.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar untuk layar kecil di modal */
+    .quiz-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .quiz-scroll::-webkit-scrollbar-thumb {
+      background: rgba(14, 116, 144, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Tombol Tactile 3D */
+    .btn-tactile {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+    }
+
+    canvas#oceanCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="relative w-full h-[100dvh] overflow-hidden select-none">
+
+  <!-- ==================== LANGIT & PERMUKAAN LAUT ==================== -->
+  <div id="gameContainer" class="relative w-full h-full flex flex-col">
+    
+    <!-- Area Langit (28% tinggi layar) -->
+    <div id="skyArea" class="relative w-full h-[28%] min-h-[155px] bg-gradient-to-b from-sky-400 via-sky-300 to-cyan-100 overflow-hidden shrink-0">
+      <!-- Matahari -->
+      <div class="absolute top-3 right-6 sm:right-14 w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-amber-300 shadow-[0_0_40px_rgba(253,224,71,0.85)] border-4 border-amber-200/70"></div>
+
+      <!-- Awan Dekoratif -->
+      <svg class="cloud-anim-1 absolute top-5 left-0 w-24 sm:w-32 text-white/90" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+      <svg class="cloud-anim-2 absolute top-11 left-0 w-20 sm:w-28 text-white/75" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+      <svg class="cloud-anim-3 absolute top-3 left-0 w-16 sm:w-24 text-white/80" viewBox="0 0 120 50" fill="currentColor">
+        <path d="M25,40 H95 A18,18 0 0,0 95,12 A24,24 0 0,0 50,8 A20,20 0 0,0 20,20 A14,14 0 0,0 25,40 Z"/>
+      </svg>
+
+      <!-- Perahu & Karakter Nelayan (Diposisikan tepat di atas garis air) -->
+      <div id="boatWrapper" class="boat-bob absolute bottom-1 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <svg id="fishermanBoatSvg" class="w-40 sm:w-48 h-28 sm:h-32 overflow-visible" viewBox="0 0 220 140">
+          <!-- Karakter Nelayan -->
+          <g id="fishermanChar">
+            <!-- Badan / Baju -->
+            <path d="M84,65 C84,52 112,52 112,65 L115,92 L81,92 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+            <!-- Kerah -->
+            <path d="M92,56 L98,64 L104,56" fill="none" stroke="#ffedd5" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Kepala -->
+            <circle cx="98" cy="40" r="14" fill="#fed7aa" stroke="#9a3412" stroke-width="2.2"/>
+            <!-- Mata & Senyum -->
+            <circle cx="103" cy="39" r="2" fill="#1e293b"/>
+            <path d="M100,45 Q104,48 107,44" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+            <!-- Topi Nelayan -->
+            <ellipse cx="98" cy="29" rx="22" ry="5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+            <path d="M84,29 C84,17 112,17 112,29 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+            <rect x="85" y="25" width="26" height="3.5" fill="#dc2626"/>
+            <!-- Lengan Memegang Joran -->
+            <path d="M104,64 L125,70 L132,63" fill="none" stroke="#fed7aa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M104,64 L117,67" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
+          </g>
+
+          <!-- Joran Pancing -->
+          <line id="fishingRod" x1="122" y1="73" x2="188" y2="28" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="132" cy="67" r="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+          <!-- Perahu Kayu -->
+          <path d="M25,88 L185,88 L166,118 C162,124 154,126 145,126 L62,126 C53,126 45,124 41,118 Z" fill="#b45309" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Garis Dekorasi Perahu -->
+          <path d="M31,96 L179,96" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <path d="M38,108 L172,108" stroke="#78350f" stroke-width="2"/>
+          <!-- Ember Ikan di Perahu -->
+          <path d="M46,74 L66,74 L63,88 L49,88 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+          <ellipse cx="56" cy="74" rx="10" ry="2.5" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Ombak Permukaan Air -->
+      <div class="absolute bottom-0 left-0 w-[200%] h-5 overflow-hidden z-10 pointer-events-none">
+        <svg class="wave-strip w-full h-full" viewBox="0 0 1200 30" preserveAspectRatio="none">
+          <path d="M0,15 Q30,2 60,15 T120,15 T180,15 T240,15 T300,15 T360,15 T420,15 T480,15 T540,15 T600,15 T660,15 T720,15 T780,15 T840,15 T900,15 T960,15 T1020,15 T1080,15 T1140,15 T1200,15 L1200,30 L0,30 Z" fill="#0284c7"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Area Bawah Laut (72% tinggi layar) -->
+    <div id="underwaterArea" class="relative w-full flex-1 bg-gradient-to-b from-sky-600 via-blue-700 to-indigo-950 overflow-hidden">
+      <!-- Sinar Cahaya Bawah Laut -->
+      <div class="absolute inset-0 pointer-events-none opacity-25 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-200 via-transparent to-transparent"></div>
+      
+      <!-- Canvas Interaktif Ikan, Kail, Gelembung & Percikan -->
+      <canvas id="oceanCanvas"></canvas>
+
+      <!-- Petunjuk Sentuh Melayang -->
+      <div id="touchHintBanner" class="pointer-events-none absolute bottom-9 left-1/2 -translate-x-1/2 z-10 bg-white/90 backdrop-blur-sm text-sky-950 px-4 py-2 rounded-full shadow-lg border-2 border-amber-300 flex items-center gap-2 text-xs sm:text-sm font-extrabold whitespace-nowrap" style="animation: pulseHint 2.2s infinite;">
+        <span class="text-base sm:text-lg">👆</span>
+        <span>Sentuh ikan yang berenang untuk memancing soal!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER KREDIT PENCIPTA ==================== -->
+  <footer class="fixed bottom-0 left-0 right-0 z-50 py-1.5 px-3 text-center pointer-events-none select-none bg-gradient-to-t from-slate-950/35 to-transparent">
+    <p class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-200/90 drop-shadow-[0_1px_2px_rgba(15,23,42,0.75)]">
+      Created by Joko W © GMES English Jogja
+    </p>
+  </footer>
+
+  <!-- ==================== HUD ATAS (SKOR, PROGRES, AUDIO) ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-30 p-2.5 sm:p-3.5 flex items-center justify-between gap-2 pointer-events-none">
+    <!-- Kiri: Judul & Progres -->
+    <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+      <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-md border-2 border-sky-200 flex items-center gap-2">
+        <span class="text-xl sm:text-2xl">🎣</span>
+        <div>
+          <h1 class="font-display text-sm sm:text-lg font-bold text-sky-900 leading-tight">Fishing Quest Edu</h1>
+          <p class="text-[10px] sm:text-xs font-bold text-sky-600 leading-none">English Verbs (25 Soal)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tengah/Kanan: Statistik & Kontrol -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto">
+      <!-- Skor -->
+      <div class="bg-amber-400 text-amber-950 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-md border-2 border-amber-200 flex items-center gap-1.5">
+        <span class="text-base sm:text-lg">⭐</span>
+        <div class="text-right">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 leading-none">Skor</div>
+          <div id="hudScore" class="font-display text-base sm:text-xl font-bold leading-tight">0</div>
+        </div>
+      </div>
+
+      <!-- Progres Ikan -->
+      <div class="bg-emerald-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-md border-2 border-emerald-300 flex items-center gap-1.5">
+        <span class="text-base sm:text-lg">🐟</span>
+        <div class="text-right">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-90 leading-none">Ikan</div>
+          <div class="font-display text-base sm:text-xl font-bold leading-tight">
+            <span id="hudCaught">0</span><span class="text-xs sm:text-sm opacity-90">/25</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sisa Soal -->
+      <div class="hidden md:flex bg-white/95 text-sky-900 px-3.5 py-2 rounded-2xl shadow-md border-2 border-sky-200 items-center gap-1.5">
+        <span class="text-lg">🎯</span>
+        <div class="text-right">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 leading-none">Sisa</div>
+          <div id="hudRemaining" class="font-display text-xl font-bold leading-tight">25</div>
+        </div>
+      </div>
+
+      <!-- Tombol Mute/Unmute -->
+      <button id="btnAudioToggle" aria-label="Suara" class="btn-tactile w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/95 hover:bg-white text-sky-800 shadow-md border-2 border-sky-200 flex items-center justify-center text-xl sm:text-2xl cursor-pointer">
+        🔊
+      </button>
+
+      <!-- Tombol Ulang Cepat -->
+      <button id="btnQuickRestart" aria-label="Ulang Permainan" title="Ulang Permainan" class="btn-tactile w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white shadow-md border-2 border-rose-300 flex items-center justify-center text-lg sm:text-xl cursor-pointer">
+        🔄
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MODAL MULAI PERMAINAN ==================== -->
+  <div id="startModal" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-sky-300 overflow-hidden text-center">
+      <div class="bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 p-6 text-white relative">
+        <div class="text-5xl mb-2 drop-shadow">🎣🐠</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide">Fishing Quest Edu</h2>
+        <p class="text-sky-100 font-bold text-sm mt-1">Petualangan Kuis English Verbs</p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="bg-sky-50 rounded-2xl p-4 text-left border-2 border-sky-100 space-y-2.5 text-sm sm:text-base text-slate-700 font-semibold">
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none">👆</span>
+            <span><strong>Sentuh Ikan:</strong> Ketuk ikan yang berenang di laut untuk melempar kail pancing.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none">📚</span>
+            <span><strong>25 Soal Verb:</strong> Jawab pertanyaan seputar <em>Action Verbs, V1/V2/V3, To Be,</em> dan <em>Verb-ing</em>.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none">🏆</span>
+            <span><strong>Kumpulkan Skor:</strong> Setiap jawaban benar bernilai <strong>+4 poin</strong> (Maksimal 100).</span>
+          </div>
+        </div>
+
+        <button id="btnStartGame" class="btn-tactile w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-display text-xl sm:text-2xl font-bold shadow-[0_5px_0_#b45309] border-2 border-amber-200 cursor-pointer">
+          Mulai Memancing! 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KUIS & UMPAN BALIK ==================== -->
+  <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-pop bg-white w-full max-w-xl max-h-[92dvh] rounded-3xl shadow-2xl border-4 border-sky-300 flex flex-col overflow-hidden">
+      
+      <!-- Header Kartu Kuis -->
+      <div class="bg-gradient-to-r from-sky-600 to-blue-700 px-4 py-3 sm:px-6 sm:py-4 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span id="quizFishIcon" class="text-2xl sm:text-3xl bg-white/20 p-1.5 rounded-xl">🐠</span>
+          <div>
+            <span id="quizCategoryBadge" class="inline-block text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full">
+              Action Verbs
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-bold mt-0.5">
+              Soal ke-<span id="quizNumber">1</span> dari 25
+            </h3>
+          </div>
+        </div>
+        <div class="text-right bg-white/15 px-3 py-1 rounded-xl">
+          <div class="text-[10px] uppercase font-bold opacity-85">Nilai</div>
+          <div class="font-display text-sm sm:text-base font-bold text-amber-300">+4 Poin</div>
+        </div>
+      </div>
+
+      <!-- Isi Soal & Opsi (Scrollable jika layar sangat pendek) -->
+      <div class="quiz-scroll p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <!-- Pertanyaan -->
+        <div class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 sm:p-5">
+          <p id="quizQuestionText" class="text-slate-800 text-base sm:text-xl font-extrabold leading-snug">
+            She _____ to school every morning by bicycle.
+          </p>
+          <p id="quizQuestionTranslation" class="text-red-600 italic text-sm sm:text-base font-bold mt-1 leading-snug">
+            (Dia _____ ke sekolah setiap pagi dengan sepeda.)
+          </p>
+          <p id="quizQuestionHint" class="text-xs sm:text-sm text-sky-700 font-bold mt-2">
+            Pilih kata kerja (verb) yang paling tepat untuk melengkapi kalimat!
+          </p>
+        </div>
+
+        <!-- Pilihan Jawaban A, B, C, D -->
+        <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <!-- Diisi via JavaScript -->
+        </div>
+
+        <!-- Kotak Umpan Balik (Muncul setelah user memilih) -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 space-y-2 transition-all">
+          <div class="flex items-center gap-2.5">
+            <span id="feedbackEmoji" class="text-2xl sm:text-3xl">🎉</span>
+            <div>
+              <h4 id="feedbackTitle" class="font-display text-lg sm:text-xl font-bold leading-tight">
+                Hebat! Ikan Tertangkap!
+              </h4>
+              <p id="feedbackSubtitle" class="text-xs sm:text-sm font-bold opacity-90">
+                Jawaban kamu benar (+4 poin).
+              </p>
+            </div>
+          </div>
+          <div class="bg-white/80 rounded-xl p-3 text-xs sm:text-sm text-slate-800 font-semibold leading-relaxed border border-black/5">
+            <span class="font-extrabold text-sky-800">💡 Penjelasan: </span>
+            <span id="feedbackExplanation">...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Tombol Lanjut (Muncul setelah menjawab) -->
+      <div id="quizFooter" class="hidden px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 shrink-0">
+        <button id="btnContinueFishing" class="btn-tactile w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-display text-lg sm:text-xl font-bold shadow-[0_4px_0_#065f46] cursor-pointer flex items-center justify-center gap-2">
+          <span>Lanjut Memancing</span>
+          <span>🎣</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI ULANG ==================== -->
+  <div id="confirmRestartModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-sm rounded-3xl shadow-2xl border-4 border-rose-300 p-6 text-center space-y-4">
+      <div class="text-4xl">🔄</div>
+      <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Ulangi Permainan?</h3>
+      <p class="text-sm sm:text-base text-slate-600 font-semibold">
+        Skor saat ini akan direset ke 0 dan 25 soal akan diacak kembali.
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btnCancelRestart" class="btn-tactile py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base cursor-pointer">
+          Batal
+        </button>
+        <button id="btnConfirmRestart" class="btn-tactile py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-base shadow-[0_4px_0_#9f1239] cursor-pointer">
+          Ya, Ulangi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL HASIL AKHIR ==================== -->
+  <div id="endModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-amber-300 overflow-hidden text-center">
+      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 p-5 sm:p-6 text-amber-950 relative">
+        <div id="endTrophyEmoji" class="text-5xl sm:text-6xl mb-1 drop-shadow">🏆</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold">Hasil Petualangan Memancing</h2>
+        <div id="endRankBadge" class="inline-block mt-2 px-4 py-1 rounded-full bg-white/90 text-amber-900 font-display text-sm sm:text-base font-bold shadow-xs">
+          Master Angler
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <!-- Skor Besar -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Skor Akhir Kamu</div>
+          <div class="font-display text-5xl sm:text-6xl font-bold text-sky-900 my-1">
+            <span id="endFinalScore">100</span><span class="text-2xl text-sky-500">/100</span>
+          </div>
+          <p id="endMotivationText" class="text-xs sm:text-sm text-slate-700 font-bold mt-1">
+            Luar biasa! Pemahaman kata kerja Bahasa Inggris kamu sangat mengesankan!
+          </p>
+        </div>
+
+        <!-- Rincian Benar & Salah -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+            <div class="text-2xl">🐟</div>
+            <div class="font-display text-2xl font-bold text-emerald-700" id="endCorrectCount">0</div>
+            <div class="text-xs font-extrabold text-emerald-800">Ikan Tertangkap (Benar)</div>
+          </div>
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+            <div class="text-2xl">💨</div>
+            <div class="font-display text-2xl font-bold text-rose-600" id="endWrongCount">0</div>
+            <div class="text-xs font-extrabold text-rose-800">Ikan Lepas (Salah)</div>
+          </div>
+        </div>
+
+        <!-- Tombol Main Ulang -->
+        <button id="btnPlayAgain" class="btn-tactile w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white font-display text-xl sm:text-2xl font-bold shadow-[0_5px_0_#1e3a8a] border-2 border-sky-200 cursor-pointer flex items-center justify-center gap-2">
+          <span>🔄</span>
+          <span>Main Ulang</span>
+        </button>
+
+        <!-- Kredit Pencipta pada Layar Hasil -->
+        <p class="pt-1 text-[11px] sm:text-xs font-semibold text-slate-500">
+          Created by Joko W © GMES English Jogja
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT GAME LOGIC & AUDIO ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. BANK SOAL: 25 SOAL ENGLISH VERBS (KATA KERJA BAHASA INGGRIS)
+     * Mencakup: Action Verbs, Regular & Irregular Verbs (V1/V2/V3),
+     * Auxiliary Verbs / To Be, Verb-ing, dan Subject-Verb Agreement.
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      // --- Kategori 1: Subject-Verb Agreement (Simple Present) ---
+      {
+        category: "Subject-Verb Agreement",
+        question: "She _____ to school every morning by bicycle.",
+        translation: "Dia (perempuan) _____ ke sekolah setiap pagi naik sepeda.",
+        options: ["go", "goes", "going", "gone"],
+        correctIndex: 1,
+        explanation: "Subjek tunggal orang ketiga ('She') pada Simple Present Tense memerlukan akhiran -es pada kata kerja 'go' menjadi 'goes'."
+      },
+      {
+        category: "Subject-Verb Agreement",
+        question: "My father _____ coffee before going to the office.",
+        translation: "Ayahku _____ kopi sebelum berangkat ke kantor.",
+        options: ["drink", "drinking", "drinks", "drank"],
+        correctIndex: 2,
+        explanation: "Untuk kebiasaan sehari-hari dengan subjek tunggal ('My father' = He), kata kerja ditambah -s menjadi 'drinks'."
+      },
+      {
+        category: "Subject-Verb Agreement",
+        question: "They _____ football together in the field every Sunday.",
+        translation: "Mereka _____ sepak bola bersama di lapangan setiap hari Minggu.",
+        options: ["plays", "playing", "play", "played"],
+        correctIndex: 2,
+        explanation: "Subjek jamak ('They') pada Simple Present menggunakan kata kerja dasar (Verb 1) tanpa akhiran -s, yaitu 'play'."
+      },
+      {
+        category: "Subject-Verb Agreement",
+        question: "A bird _____ high in the blue sky using its wings.",
+        translation: "Seekor burung _____ tinggi di langit biru menggunakan sayapnya.",
+        options: ["fly", "flies", "flying", "flew"],
+        correctIndex: 1,
+        explanation: "Kata kerja 'fly' berakhiran konsonan + y. Jika subjeknya tunggal ('A bird'), huruf 'y' berubah menjadi '-ies' -> 'flies'."
+      },
+      {
+        category: "Subject-Verb Agreement",
+        question: "Rina and Budi _____ English books in the library.",
+        translation: "Rina dan Budi _____ buku-buku bahasa Inggris di perpustakaan.",
+        options: ["reads", "reading", "read", "is read"],
+        correctIndex: 2,
+        explanation: "'Rina and Budi' adalah subjek jamak (They), sehingga menggunakan bentuk dasar 'read'."
+      },
+
+      // --- Kategori 2: Action Verbs (Kata Kerja Tindakan) ---
+      {
+        category: "Action Verbs",
+        question: "We use our ears to _____ carefully to the teacher.",
+        translation: "Kita menggunakan telinga kita untuk _____ guru dengan saksama.",
+        options: ["listen", "watch", "eat", "write"],
+        correctIndex: 0,
+        explanation: "'Listen' berarti mendengarkan, yang sesuai dengan konteks menggunakan telinga ('ears') kepada guru."
+      },
+      {
+        category: "Action Verbs",
+        question: "Please _____ the door before you leave the classroom.",
+        translation: "Tolong _____ pintu sebelum kamu meninggalkan ruang kelas.",
+        options: ["swim", "close", "sleep", "drink"],
+        correctIndex: 1,
+        explanation: "'Close' artinya menutup. Kalimat perintah (imperative) menggunakan Verb 1 dasar ('close the door')."
+      },
+      {
+        category: "Action Verbs",
+        question: "The chef _____ delicious fried rice in the kitchen.",
+        translation: "Koki itu _____ nasi goreng yang lezat di dapur.",
+        options: ["cooks", "drives", "reads", "jumps"],
+        correctIndex: 0,
+        explanation: "'Cooks' (memasak) adalah kata kerja tindakan yang tepat dilakukan oleh seorang koki ('chef') di dapur."
+      },
+      {
+        category: "Action Verbs",
+        question: "Students must _____ their hands before asking a question.",
+        translation: "Para siswa harus _____ tangan mereka sebelum mengajukan pertanyaan.",
+        options: ["raise", "kick", "throw", "sleep"],
+        correctIndex: 0,
+        explanation: "'Raise' berarti mengangkat ('raise their hands' = mengangkat tangan mereka). Setelah 'must', gunakan Verb 1."
+      },
+      {
+        category: "Action Verbs",
+        question: "I always _____ my teeth twice a day to keep them healthy.",
+        translation: "Saya selalu _____ gigi saya dua kali sehari agar tetap sehat.",
+        options: ["wash", "brush", "comb", "cut"],
+        correctIndex: 1,
+        explanation: "Dalam Bahasa Inggris, menyikat gigi menggunakan kata kerja 'brush' ('brush my teeth')."
+      },
+
+      // --- Kategori 3: Irregular Verbs (V1, V2, V3) ---
+      {
+        category: "Irregular Verbs (V2)",
+        question: "Yesterday, we _____ to the zoo and saw many animals.",
+        translation: "Kemarin, kami _____ ke kebun binatang dan melihat banyak hewan.",
+        options: ["go", "goes", "went", "gone"],
+        correctIndex: 2,
+        explanation: "Keterangan waktu 'Yesterday' (kemarin) menandakan Simple Past Tense. Bentuk lampau (V2) dari 'go' adalah 'went'."
+      },
+      {
+        category: "Irregular Verbs (V2)",
+        question: "My mother _____ a delicious chocolate cake last night.",
+        translation: "Ibuku _____ kue cokelat yang lezat tadi malam.",
+        options: ["make", "makes", "made", "making"],
+        correctIndex: 2,
+        explanation: "'Last night' menunjukkan masa lampau. Bentuk Verb 2 dari kata kerja tak beraturan 'make' adalah 'made'."
+      },
+      {
+        category: "Irregular Verbs (V2)",
+        question: "He _____ a new story book at the bookstore two days ago.",
+        translation: "Dia (laki-laki) _____ buku cerita baru di toko buku dua hari yang lalu.",
+        options: ["buy", "buys", "bought", "buying"],
+        correctIndex: 2,
+        explanation: "Kata 'two days ago' menandakan kejadian lampau. Verb 2 dari 'buy' (membeli) adalah 'bought'."
+      },
+      {
+        category: "Irregular Verbs (V3)",
+        question: "She has _____ all the milk in the glass.",
+        translation: "Dia (perempuan) telah _____ semua susu di dalam gelas itu.",
+        options: ["drink", "drank", "drunk", "drinks"],
+        correctIndex: 2,
+        explanation: "Setelah 'has/have' (Present Perfect), gunakan Past Participle (Verb 3). Urutannya: drink (V1) - drank (V2) - drunk (V3)."
+      },
+      {
+        category: "Irregular Verbs (V3)",
+        question: "Have you ever _____ a letter to your pen pal?",
+        translation: "Pernahkah kamu _____ surat untuk sahabat penamu?",
+        options: ["write", "wrote", "written", "writing"],
+        correctIndex: 2,
+        explanation: "Pola 'Have + Subject + Verb 3' memerlukan Past Participle. Verb 3 dari 'write' adalah 'written'."
+      },
+
+      // --- Kategori 4: Regular Verbs (V1, V2, V3) ---
+      {
+        category: "Regular Verbs (V2)",
+        question: "They _____ hard for the English exam last week.",
+        translation: "Mereka _____ dengan giat untuk ujian bahasa Inggris minggu lalu.",
+        options: ["study", "studies", "studied", "studying"],
+        correctIndex: 2,
+        explanation: "'Study' adalah regular verb berakhiran konsonan + y. Dalam bentuk lampau (V2), 'y' berubah menjadi '-ied' -> 'studied'."
+      },
+      {
+        category: "Regular Verbs (V2)",
+        question: "The children _____ cartoon movies happily yesterday afternoon.",
+        translation: "Anak-anak itu _____ film kartun dengan gembira kemarin sore.",
+        options: ["watch", "watched", "watches", "watching"],
+        correctIndex: 1,
+        explanation: "'Watch' termasuk kata kerja beraturan (regular verb), sehingga bentuk lampaunya cukup ditambah '-ed' menjadi 'watched'."
+      },
+      {
+        category: "Regular Verbs (V2)",
+        question: "I _____ my grandmother in the village last holiday.",
+        translation: "Saya _____ nenek saya di desa pada liburan yang lalu.",
+        options: ["visit", "visits", "visited", "visiting"],
+        correctIndex: 2,
+        explanation: "Kejadian 'last holiday' menggunakan Past Tense. Regular verb 'visit' mendapat akhiran '-ed' menjadi 'visited'."
+      },
+
+      // --- Kategori 5: Auxiliary Verbs & To Be ---
+      {
+        category: "Auxiliary & To Be",
+        question: "Look! The dolphins _____ jumping out of the blue sea.",
+        translation: "Lihat! Lumba-lumba itu _____ melompat keluar dari laut biru.",
+        options: ["is", "am", "are", "was"],
+        correctIndex: 2,
+        explanation: "Subjek 'The dolphins' berbentuk jamak (plural) dan terjadi sekarang ('Look!'), maka gunakan to be 'are'."
+      },
+      {
+        category: "Auxiliary & To Be",
+        question: "_____ your brother like playing chess?",
+        translation: "_____ saudara laki-lakimu suka bermain catur?",
+        options: ["Do", "Does", "Is", "Are"],
+        correctIndex: 1,
+        explanation: "Untuk kalimat tanya Simple Present dengan kata kerja utama ('like') dan subjek tunggal ('your brother'), gunakan 'Does'."
+      },
+      {
+        category: "Auxiliary & To Be",
+        question: "I _____ very happy because I passed the test yesterday.",
+        translation: "Saya _____ sangat senang karena saya lulus ujian kemarin.",
+        options: ["am", "was", "were", "are"],
+        correctIndex: 1,
+        explanation: "Karena ada keterangan waktu lampau ('yesterday') dan subjek 'I', bentuk lampau to be yang tepat adalah 'was'."
+      },
+      {
+        category: "Auxiliary & To Be",
+        question: "They _____ not come to the party last night.",
+        translation: "Mereka _____ datang ke pesta tadi malam.",
+        options: ["do", "does", "did", "are"],
+        correctIndex: 2,
+        explanation: "Kalimat negatif masa lampau ('last night') menggunakan auxiliary 'did' diikuti kata kerja dasar ('come')."
+      },
+
+      // --- Kategori 6: Verb-ing (Present Continuous & Gerund) ---
+      {
+        category: "Verb-ing",
+        question: "Be quiet! The baby is _____ in the bedroom right now.",
+        translation: "Harap tenang! Bayi itu sedang _____ di kamar tidur sekarang.",
+        options: ["sleep", "sleeps", "slept", "sleeping"],
+        correctIndex: 3,
+        explanation: "Setelah to be 'is' untuk aktivitas yang sedang berlangsung ('right now'), kata kerja menggunakan bentuk '-ing' ('sleeping')."
+      },
+      {
+        category: "Verb-ing",
+        question: "My sister enjoys _____ storybooks in her free time.",
+        translation: "Saudara perempuanku senang _____ buku cerita di waktu luangnya.",
+        options: ["read", "reads", "reading", "to readed"],
+        correctIndex: 2,
+        explanation: "Kata kerja 'enjoy' selalu diikuti oleh Gerund (Verb-ing), sehingga menjadi 'enjoys reading'."
+      },
+      {
+        category: "Verb-ing",
+        question: "_____ in the ocean is very fun during summer.",
+        translation: "_____ di laut sangat menyenangkan selama musim panas.",
+        options: ["Swim", "Swims", "Swam", "Swimming"],
+        correctIndex: 3,
+        explanation: "Kata kerja yang berfungsi sebagai subjek di awal kalimat diubah menjadi Gerund (Verb-ing), yaitu 'Swimming'."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. SOUND ENGINE (WEB AUDIO API - TANPA FILE EKSTERNAL)
+     * =========================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playCastHook() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      playSplash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // White noise burst untuk percikan air
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.Q.value = 1.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const notes = [260, 210];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.14;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const melody = [523.25, 659.25, 783.99, 659.25, 783.99, 1046.50];
+        const times = [0, 0.1, 0.2, 0.32, 0.44, 0.58];
+        melody.forEach((freq, i) => {
+          const now = this.ctx.currentTime + times[i];
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * =========================================================================
+     * 3. KONFIGURASI WARNA & JENIS IKAN
+     * =========================================================================
+     */
+    const FISH_PALETTES = [
+      { body: '#ff6b6b', fin: '#ffa8a8', stripe: '#ffe3e3', eye: '#1e293b', emoji: '🐠', name: 'Red Snapper' },
+      { body: '#f59e0b', fin: '#fde047', stripe: '#fffbeb', eye: '#1e293b', emoji: '🐡', name: 'Golden Tang' },
+      { body: '#10b981', fin: '#6ee7b7', stripe: '#ecfdf5', eye: '#1e293b', emoji: '🐟', name: 'Emerald Wrasse' },
+      { body: '#ec4899', fin: '#f9a8d4', stripe: '#fdf2f8', eye: '#1e293b', emoji: '🐠', name: 'Coral Clown' },
+      { body: '#8b5cf6', fin: '#c4b5fd', stripe: '#f5f3ff', eye: '#1e293b', emoji: '🐟', name: 'Violet Tuna' },
+      { body: '#06b6d4', fin: '#67e8f9', stripe: '#ecfeff', eye: '#1e293b', emoji: '🐡', name: 'Aqua Dory' },
+      { body: '#f97316', fin: '#fdba74', stripe: '#ffffff', eye: '#1e293b', emoji: '🐠', name: 'Clownfish' }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. STATE PERMAINAN UTAMA
+     * =========================================================================
+     */
+    const gameState = {
+      questions: [],
+      currentQuestionIndex: 0,
+      score: 0,
+      caughtCount: 0,
+      wrongCount: 0,
+      answeredCount: 0,
+      isModalOpen: false,
+      isGameStarted: false,
+      fishes: [],
+      bubbles: [],
+      splashes: [],
+      ripples: [],
+      seaweeds: [],
+      hook: {
+        active: false,
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        state: 'idle', // 'idle' | 'casting' | 'holding' | 'reeling_win' | 'reeling_empty'
+        caughtFish: null
+      },
+      selectedFish: null
+    };
+
+    // Referensi DOM
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+    const underwaterArea = document.getElementById('underwaterArea');
+
+    const hudScore = document.getElementById('hudScore');
+    const hudCaught = document.getElementById('hudCaught');
+    const hudRemaining = document.getElementById('hudRemaining');
+    const touchHintBanner = document.getElementById('touchHintBanner');
+
+    const startModal = document.getElementById('startModal');
+    const quizModal = document.getElementById('quizModal');
+    const endModal = document.getElementById('endModal');
+    const confirmRestartModal = document.getElementById('confirmRestartModal');
+
+    /**
+     * =========================================================================
+     * 5. UTILITAS ACAK & RESET PERMAINAN
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resizeCanvas() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Re-generate rumput laut sesuai lebar baru
+      initSeaweeds(rect.width, rect.height);
+    }
+
+    function initSeaweeds(width, height) {
+      gameState.seaweeds = [];
+      const count = Math.max(8, Math.floor(width / 65));
+      for (let i = 0; i < count; i++) {
+        gameState.seaweeds.push({
+          x: (width / count) * i + Math.random() * 35,
+          height: 45 + Math.random() * 55,
+          segments: 5,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 2 === 0 ? '#059669' : '#047857'
+        });
+      }
+    }
+
+    function spawnFishes() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width || window.innerWidth;
+      const h = rect.height || window.innerHeight * 0.72;
+
+      gameState.fishes = [];
+      // Tampilkan 10 ikan berenang aktif sekaligus (akan terus diisi ulang sampai 25 soal selesai)
+      const activePoolSize = Math.min(10, 25 - gameState.answeredCount);
+      for (let i = 0; i < activePoolSize; i++) {
+        gameState.fishes.push(createFish(w, h, true));
+      }
+    }
+
+    function createFish(areaW, areaH, randomX = false) {
+      const palette = FISH_PALETTES[Math.floor(Math.random() * FISH_PALETTES.length)];
+      const dir = Math.random() < 0.5 ? 1 : -1; // 1 = ke kanan, -1 = ke kiri
+      const isMobile = areaW < 640;
+      const baseScale = isMobile ? (0.85 + Math.random() * 0.35) : (1.0 + Math.random() * 0.45);
+      const speed = (isMobile ? 45 : 65) + Math.random() * 55; // px per detik
+
+      const minY = 55;
+      const maxY = Math.max(minY + 40, areaH - 65);
+      const y = minY + Math.random() * (maxY - minY);
+
+      const x = randomX
+        ? 50 + Math.random() * Math.max(100, areaW - 100)
+        : (dir === 1 ? -60 : areaW + 60);
+
+      return {
+        id: Math.random().toString(36).substr(2, 9),
+        x,
+        y,
+        baseY: y,
+        dir,
+        speed,
+        scale: baseScale,
+        palette,
+        swimPhase: Math.random() * Math.PI * 2,
+        wobbleFreq: 1.8 + Math.random() * 1.4,
+        wobbleAmp: 5 + Math.random() * 7,
+        hooked: false
+      };
+    }
+
+    function initBubbles() {
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width || window.innerWidth;
+      const h = rect.height || window.innerHeight * 0.72;
+      gameState.bubbles = [];
+      for (let i = 0; i < 24; i++) {
+        gameState.bubbles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 2 + Math.random() * 5,
+          speed: 22 + Math.random() * 35,
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resetGame() {
+      gameState.questions = shuffleArray(QUESTION_BANK);
+      gameState.currentQuestionIndex = 0;
+      gameState.score = 0;
+      gameState.caughtCount = 0;
+      gameState.wrongCount = 0;
+      gameState.answeredCount = 0;
+      gameState.isModalOpen = false;
+      gameState.selectedFish = null;
+      gameState.splashes = [];
+      gameState.ripples = [];
+      gameState.hook = {
+        active: false,
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        state: 'idle',
+        caughtFish: null
+      };
+
+      updateHUD();
+      spawnFishes();
+      initBubbles();
+      touchHintBanner.classList.remove('hidden');
+    }
+
+    function updateHUD() {
+      hudScore.textContent = gameState.score;
+      hudCaught.textContent = gameState.caughtCount;
+      hudRemaining.textContent = Math.max(0, 25 - gameState.answeredCount);
+    }
+
+    /**
+     * =========================================================================
+     * 6. EFEK VISUAL (PERCIKAN, RIAK AIR, SKOR MELAYANG)
+     * =========================================================================
+     */
+    function createSplash(x, y, color = '#e0f2fe', count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 50 + Math.random() * 110;
+        gameState.splashes.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          r: 3 + Math.random() * 4,
+          alpha: 1,
+          color
+        });
+      }
+      gameState.ripples.push({
+        x,
+        y,
+        r: 8,
+        maxR: 58,
+        alpha: 0.9
+      });
+    }
+
+    function showFloatingPoints(x, y, text, isPositive = true) {
+      const el = document.createElement('div');
+      el.className = `floating-score fixed z-30 font-display text-2xl sm:text-3xl font-bold px-3 py-1 rounded-full shadow-lg ${
+        isPositive ? 'bg-amber-400 text-amber-950 border-2 border-white' : 'bg-rose-500 text-white border-2 border-rose-200'
+      }`;
+      el.textContent = text;
+      const rect = underwaterArea.getBoundingClientRect();
+      el.style.left = `${Math.min(Math.max(20, rect.left + x - 35), window.innerWidth - 110)}px`;
+      el.style.top = `${Math.max(70, rect.top + y - 20)}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    /**
+     * =========================================================================
+     * 7. MEKANIK SENTUH / TAP PADA IKAN
+     * =========================================================================
+     */
+    function getRodTipPosition() {
+      const areaRect = underwaterArea.getBoundingClientRect();
+      // Ujung joran berada tepat di atas tengah permukaan air
+      return {
+        x: areaRect.width / 2 + 65,
+        y: -12
+      };
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!gameState.isGameStarted || gameState.isModalOpen) return;
+      if (gameState.hook.state !== 'idle') return;
+      if (gameState.answeredCount >= 25) return;
+
+      sfx.init();
+      const rect = canvas.getBoundingClientRect();
+      const tapX = clientX - rect.left;
+      const tapY = clientY - rect.top;
+
+      // Cari ikan terdekat dengan jari/klik (hitbox ekstra lega untuk layar sentuh)
+      let closestFish = null;
+      let minDist = Infinity;
+
+      for (const fish of gameState.fishes) {
+        if (fish.hooked) continue;
+        const hitRadius = 56 * fish.scale; // Hitbox besar & nyaman untuk sentuhan jari
+        const dx = tapX - fish.x;
+        const dy = tapY - fish.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= hitRadius && dist < minDist) {
+          minDist = dist;
+          closestFish = fish;
+        }
+      }
+
+      if (closestFish) {
+        touchHintBanner.classList.add('hidden');
+        sfx.playCastHook();
+
+        closestFish.hooked = true;
+        gameState.selectedFish = closestFish;
+
+        const rodTip = getRodTipPosition();
+        gameState.hook = {
+          active: true,
+          x: rodTip.x,
+          y: rodTip.y,
+          targetX: closestFish.x,
+          targetY: closestFish.y,
+          state: 'casting',
+          caughtFish: closestFish
+        };
+
+        createSplash(rodTip.x, 8, '#bae6fd', 10);
+      } else {
+        // Sentuhan di air kosong menghasilkan riak air kecil sebagai umpan balik visual
+        gameState.ripples.push({
+          x: tapX,
+          y: tapY,
+          r: 4,
+          maxR: 34,
+          alpha: 0.65
+        });
+      }
+    }
+
+    // Event Listener sentuh & mouse yang responsif tanpa delay
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleCanvasTap(e.clientX, e.clientY);
+    }, { passive: false });
+
+    /**
+     * =========================================================================
+     * 8. LOGIKA KUIS & UMPAN BALIK
+     * =========================================================================
+     */
+    function openQuizForFish(fish) {
+      gameState.isModalOpen = true;
+      const qObj = gameState.questions[gameState.currentQuestionIndex];
+
+      document.getElementById('quizFishIcon').textContent = fish.palette.emoji;
+      document.getElementById('quizCategoryBadge').textContent = qObj.category;
+      document.getElementById('quizNumber').textContent = gameState.currentQuestionIndex + 1;
+      document.getElementById('quizQuestionText').textContent = qObj.question;
+      document.getElementById('quizQuestionTranslation').textContent = qObj.translation;
+
+      // Reset tampilan umpan balik & footer
+      const feedbackBox = document.getElementById('feedbackBox');
+      const quizFooter = document.getElementById('quizFooter');
+      feedbackBox.classList.add('hidden');
+      quizFooter.classList.add('hidden');
+
+      // Render 4 tombol pilihan jawaban besar ramah sentuhan
+      const optionsContainer = document.getElementById('quizOptionsContainer');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'btn-tactile w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50 active:bg-sky-100 text-slate-800 font-bold text-base sm:text-lg shadow-xs flex items-center gap-3 cursor-pointer transition-all';
+        btn.innerHTML = `
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-100 text-sky-800 font-display font-bold flex items-center justify-center shrink-0 text-base sm:text-lg border border-sky-200">
+            ${letters[idx]}
+          </span>
+          <span class="leading-snug">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswerSelection(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      quizModal.classList.remove('hidden');
+    }
+
+    function handleAnswerSelection(selectedIdx, clickedBtn) {
+      const qObj = gameState.questions[gameState.currentQuestionIndex];
+      const isCorrect = selectedIdx === qObj.correctIndex;
+      const optionsContainer = document.getElementById('quizOptionsContainer');
+      const allButtons = optionsContainer.querySelectorAll('button');
+
+      // Kunci semua tombol setelah menjawab
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-sky-50', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const badge = btn.querySelector('span:first-child');
+        if (idx === qObj.correctIndex) {
+          btn.classList.remove('border-sky-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+          badge.classList.remove('bg-sky-100', 'text-sky-800');
+          badge.classList.add('bg-emerald-500', 'text-white');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-sky-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+          badge.classList.remove('bg-sky-100', 'text-sky-800');
+          badge.classList.add('bg-rose-500', 'text-white');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Update skor & statistik
+      gameState.answeredCount++;
+      gameState.currentQuestionIndex++;
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackEmoji = document.getElementById('feedbackEmoji');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackSubtitle = document.getElementById('feedbackSubtitle');
+      const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-rose-50', 'border-rose-300', 'text-rose-950');
+
+      if (isCorrect) {
+        sfx.playCorrect();
+        gameState.score += 4;
+        gameState.caughtCount++;
+
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+        feedbackEmoji.textContent = '🎉';
+        feedbackTitle.textContent = 'Benar! Ikan Berhasil Ditangkap!';
+        feedbackSubtitle.textContent = 'Kamu mendapatkan +4 poin!';
+        gameState.lastAnswerWasCorrect = true;
+      } else {
+        sfx.playWrong();
+        gameState.wrongCount++;
+
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+        feedbackEmoji.textContent = '😅';
+        feedbackTitle.textContent = 'Ups! Ikan Lepas Berenang!';
+        feedbackSubtitle.textContent = `Jawaban yang tepat adalah "${qObj.options[qObj.correctIndex]}".`;
+        gameState.lastAnswerWasCorrect = false;
+      }
+
+      feedbackExplanation.textContent = qObj.explanation;
+      updateHUD();
+
+      // Ubah teks tombol jika ini soal ke-25
+      const btnContinue = document.getElementById('btnContinueFishing');
+      if (gameState.answeredCount >= 25) {
+        btnContinue.innerHTML = '<span>Lihat Hasil Akhir</span><span>🏆</span>';
+      } else {
+        btnContinue.innerHTML = '<span>Lanjut Memancing</span><span>🎣</span>';
+      }
+
+      document.getElementById('quizFooter').classList.remove('hidden');
+    }
+
+    function continueAfterQuiz() {
+      quizModal.classList.add('hidden');
+      gameState.isModalOpen = false;
+
+      const fish = gameState.selectedFish;
+      if (fish) {
+        if (gameState.lastAnswerWasCorrect) {
+          // Tarik ikan naik ke perahu dengan percikan meriah!
+          sfx.playSplash();
+          createSplash(fish.x, fish.y, '#fde047', 18);
+          showFloatingPoints(fish.x, fish.y, '+4 ⭐', true);
+          gameState.hook.state = 'reeling_win';
+        } else {
+          // Ikan lepas kembali berenang!
+          sfx.playSplash();
+          createSplash(fish.x, fish.y, '#fda4af', 12);
+          showFloatingPoints(fish.x, fish.y, 'Lepas! 💨', false);
+          fish.hooked = false;
+          fish.speed *= 1.45; // Berenang lebih cepat sebentar
+          gameState.hook.state = 'reeling_empty';
+          gameState.hook.caughtFish = null;
+        }
+      }
+
+      // Cek apakah semua 25 soal sudah selesai
+      if (gameState.answeredCount >= 25) {
+        setTimeout(() => {
+          showFinalResults();
+        }, 750);
+      }
+    }
+
+    function showFinalResults() {
+      sfx.playVictory();
+      const score = gameState.score;
+      document.getElementById('endFinalScore').textContent = score;
+      document.getElementById('endCorrectCount').textContent = gameState.caughtCount;
+      document.getElementById('endWrongCount').textContent = gameState.wrongCount;
+
+      const rankBadge = document.getElementById('endRankBadge');
+      const trophyEmoji = document.getElementById('endTrophyEmoji');
+      const motivationText = document.getElementById('endMotivationText');
+
+      if (score >= 92) {
+        trophyEmoji.textContent = '👑';
+        rankBadge.textContent = 'Grand Master Angler';
+        motivationText.textContent = 'Sempurna! Penguasaan kata kerja Bahasa Inggris kamu sangat luar biasa!';
+      } else if (score >= 76) {
+        trophyEmoji.textContent = '🏆';
+        rankBadge.textContent = 'Expert Fisher';
+        motivationText.textContent = 'Hebat sekali! Kamu sudah sangat mahir menggunakan berbagai bentuk English Verbs!';
+      } else if (score >= 56) {
+        trophyEmoji.textContent = '🎖️';
+        rankBadge.textContent = 'Skilled Angler';
+        motivationText.textContent = 'Bagus! Terus berlatih membedakan Verb 1, Verb 2, dan Verb-ing agar makin jago!';
+      } else {
+        trophyEmoji.textContent = '🎣';
+        rankBadge.textContent = 'Junior Fisher';
+        motivationText.textContent = 'Semangat belajar! Ayo main ulang dan pelajari penjelasan di setiap soal untuk skor lebih tinggi!';
+      }
+
+      endModal.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 9. RENDERING CANVAS & LOOP ANIMASI
+     * =========================================================================
+     */
+    function drawSeaweed(sw, height, time) {
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sw.x, height);
+
+      const segH = sw.height / sw.segments;
+      for (let i = 1; i <= sw.segments; i++) {
+        const sway = Math.sin(time * 2 + sw.phase + i * 0.7) * (i * 2.5);
+        ctx.lineTo(sw.x + sway, height - segH * i);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFish(fish, time) {
+      ctx.save();
+      ctx.translate(fish.x, fish.y);
+
+      // Jika sedang ditarik ke perahu, miringkan ikan ke atas
+      if (fish.hooked && gameState.hook.state === 'reeling_win') {
+        ctx.rotate(fish.dir === 1 ? -0.65 : 0.65);
+      }
+
+      // Balikkan secara horizontal jika berenang ke kiri
+      ctx.scale(fish.dir * fish.scale, fish.scale);
+
+      const tailWag = Math.sin(time * 9 + fish.swimPhase) * 6;
+      const p = fish.palette;
+
+      // Ekor ikan
+      ctx.fillStyle = p.fin;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.lineTo(-40, -13 + tailWag * 0.6);
+      ctx.quadraticCurveTo(-34, 0, -40, 13 + tailWag * 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Sirip atas & bawah
+      ctx.fillStyle = p.fin;
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.quadraticCurveTo(2, -25, 10, -13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-4, 14);
+      ctx.quadraticCurveTo(2, 22, 8, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      // Badan utama ikan
+      ctx.fillStyle = p.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 27, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Garis corak tubuh
+      ctx.fillStyle = p.stripe;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.ellipse(-3, 0, 4, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Mata ikan
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(14, -4, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = p.eye;
+      ctx.beginPath();
+      ctx.arc(15.5, -4, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kilau mata
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(16.3, -5, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Senyum kecil
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(19, 3, 4, 0.2, Math.PI * 0.85);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawFishingLineAndHook() {
+      const hook = gameState.hook;
+      if (!hook.active && hook.state === 'idle') return;
+
+      const rodTip = getRodTipPosition();
+
+      ctx.save();
+      // Tali pancing
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(rodTip.x, rodTip.y);
+      ctx.lineTo(hook.x, hook.y);
+      ctx.stroke();
+
+      // Pelampung merah-putih di garis permukaan air
+      const bobberX = rodTip.x + (hook.x - rodTip.x) * 0.12;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(bobberX, 6, 5.5, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bobberX, 6, 5.5, 0, Math.PI);
+      ctx.fill();
+
+      // Mata kail
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(hook.x, hook.y + 5, 6, 0, Math.PI * 1.25);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let lastTimestamp = 0;
+
+    function gameLoop(timestamp) {
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+      const timeSec = timestamp / 1000;
+
+      const rect = underwaterArea.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Gambar dasar pasir laut halus di bagian bawah
+      const sandGrad = ctx.createLinearGradient(0, h - 38, 0, h);
+      sandGrad.addColorStop(0, 'rgba(217, 119, 6, 0.35)');
+      sandGrad.addColorStop(1, 'rgba(180, 83, 9, 0.75)');
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, h - 28, w, 28);
+
+      // 2. Gambar rumput laut bergoyang
+      for (const sw of gameState.seaweeds) {
+        drawSeaweed(sw, h, timeSec);
+      }
+
+      // 3. Update & gambar gelembung air
+      for (const b of gameState.bubbles) {
+        b.y -= b.speed * dt;
+        b.x += Math.sin(timeSec * 2 + b.wobble) * 12 * dt;
+        if (b.y < -10) {
+          b.y = h + 10;
+          b.x = Math.random() * w;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Update & gambar ikan-ikan
+      for (let i = gameState.fishes.length - 1; i >= 0; i--) {
+        const fish = gameState.fishes[i];
+
+        if (!fish.hooked) {
+          fish.x += fish.dir * fish.speed * dt;
+          fish.y = fish.baseY + Math.sin(timeSec * fish.wobbleFreq + fish.swimPhase) * fish.wobbleAmp;
+
+          // Jika keluar batas layar, munculkan kembali dari sisi berlawanan
+          if (fish.dir === 1 && fish.x > w + 75) {
+            fish.x = -75;
+            fish.baseY = 55 + Math.random() * Math.max(40, h - 120);
+          } else if (fish.dir === -1 && fish.x < -75) {
+            fish.x = w + 75;
+            fish.baseY = 55 + Math.random() * Math.max(40, h - 120);
+          }
+        }
+
+        drawFish(fish, timeSec);
+      }
+
+      // 5. Update & gambar pergerakan kail pancing
+      const hook = gameState.hook;
+      const rodTip = getRodTipPosition();
+
+      if (hook.state === 'casting' && hook.caughtFish) {
+        hook.targetX = hook.caughtFish.x;
+        hook.targetY = hook.caughtFish.y;
+        const dx = hook.targetX - hook.x;
+        const dy = hook.targetY - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 14) {
+          hook.x = hook.targetX;
+          hook.y = hook.targetY;
+          hook.state = 'holding';
+          createSplash(hook.x, hook.y, '#bae6fd', 12);
+          openQuizForFish(hook.caughtFish);
+        } else {
+          const castSpeed = 780;
+          hook.x += (dx / dist) * castSpeed * dt;
+          hook.y += (dy / dist) * castSpeed * dt;
+        }
+      } else if (hook.state === 'holding' && hook.caughtFish) {
+        hook.x = hook.caughtFish.x;
+        hook.y = hook.caughtFish.y;
+      } else if (hook.state === 'reeling_win') {
+        const dx = rodTip.x - hook.x;
+        const dy = rodTip.y - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 18) {
+          // Ikan sampai di perahu -> hapus dari laut & spawn pengganti jika soal masih ada
+          if (hook.caughtFish) {
+            gameState.fishes = gameState.fishes.filter((f) => f.id !== hook.caughtFish.id);
+            const remainingToSpawn = 25 - gameState.answeredCount;
+            if (gameState.fishes.length < Math.min(10, remainingToSpawn)) {
+              gameState.fishes.push(createFish(w, h, false));
+            }
+          }
+          hook.state = 'idle';
+          hook.active = false;
+          hook.caughtFish = null;
+          gameState.selectedFish = null;
+        } else {
+          const reelSpeed = 620;
+          hook.x += (dx / dist) * reelSpeed * dt;
+          hook.y += (dy / dist) * reelSpeed * dt;
+          if (hook.caughtFish) {
+            hook.caughtFish.x = hook.x;
+            hook.caughtFish.y = hook.y;
+          }
+        }
+      } else if (hook.state === 'reeling_empty') {
+        const dx = rodTip.x - hook.x;
+        const dy = rodTip.y - hook.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 18) {
+          hook.state = 'idle';
+          hook.active = false;
+          gameState.selectedFish = null;
+        } else {
+          const reelSpeed = 720;
+          hook.x += (dx / dist) * reelSpeed * dt;
+          hook.y += (dy / dist) * reelSpeed * dt;
+        }
+      }
+
+      drawFishingLineAndHook();
+
+      // 6. Update & gambar riak air
+      for (let i = gameState.ripples.length - 1; i >= 0; i--) {
+        const rp = gameState.ripples[i];
+        rp.r += 65 * dt;
+        rp.alpha -= 1.2 * dt;
+        if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+          gameState.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${rp.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Update & gambar percikan partikel
+      for (let i = gameState.splashes.length - 1; i >= 0; i--) {
+        const sp = gameState.splashes[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 260 * dt; // gravitasi air
+        sp.alpha -= 1.6 * dt;
+
+        if (sp.alpha <= 0) {
+          gameState.splashes.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT LISTENERS TOMBOL UI
+     * =========================================================================
+     */
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sfx.init();
+      sfx.playCastHook();
+      startModal.classList.add('hidden');
+      gameState.isGameStarted = true;
+      resetGame();
+    });
+
+    document.getElementById('btnContinueFishing').addEventListener('click', () => {
+      continueAfterQuiz();
+    });
+
+    document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
+      sfx.init();
+      const isMuted = sfx.toggleMute();
+      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btnQuickRestart').addEventListener('click', () => {
+      if (!gameState.isGameStarted) return;
+      confirmRestartModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelRestart').addEventListener('click', () => {
+      confirmRestartModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnConfirmRestart').addEventListener('click', () => {
+      confirmRestartModal.classList.add('hidden');
+      quizModal.classList.add('hidden');
+      endModal.classList.add('hidden');
+      resetGame();
+    });
+
+    document.getElementById('btnPlayAgain').addEventListener('click', () => {
+      sfx.init();
+      sfx.playCastHook();
+      endModal.classList.add('hidden');
+      resetGame();
+    });
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      resizeCanvas();
+      initBubbles();
+      spawnFishes();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
